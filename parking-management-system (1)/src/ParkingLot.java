@@ -125,7 +125,7 @@ public class ParkingLot {
         tryPark(pov, car2);     // POV-C2
         tryPark(pov, car3);     // free spot exists but is too small
         tryPark(pov, moto);     // POV-M1
-        tryPark(pov, car3);     // level full
+        tryPark(pov, car3);     
 
         Vehicle removed = pov.findParkingSpot("POV-C1").removeVehicle();
         System.out.println("Removed " + removed.getPlateNumber() + " from POV-C1");
@@ -135,36 +135,4 @@ public class ParkingLot {
         System.out.println("Lot total spots: " + lot.getTotalParkingSpots()
                 + ", available: " + lot.getAvailableParkingSpots());
     }
-}
-
-// ===== TEMPORARY stand-ins for teammates' classes. DELETE everything below =====
-// ===== once their real Vehicle, Car, Motorcycle, Bus and Jeepney files are added. =====
-abstract class Vehicle {
-    private final String plateNumber;
-    Vehicle(String plateNumber) { this.plateNumber = plateNumber; }
-    public String getPlateNumber() { return plateNumber; }
-    public abstract VehicleSize getSize();
-    public boolean isPublicUtility() { return false; }
-}
-
-class Car extends Vehicle {
-    Car(String plate) { super(plate); }
-    @Override public VehicleSize getSize() { return VehicleSize.CAR; }
-}
-
-class Motorcycle extends Vehicle {
-    Motorcycle(String plate) { super(plate); }
-    @Override public VehicleSize getSize() { return VehicleSize.MOTORCYCLE; }
-}
-
-class Jeepney extends Vehicle {
-    Jeepney(String plate) { super(plate); }
-    @Override public VehicleSize getSize() { return VehicleSize.JEEPNEY; }
-    @Override public boolean isPublicUtility() { return true; }
-}
-
-class Bus extends Vehicle {
-    Bus(String plate) { super(plate); }
-    @Override public VehicleSize getSize() { return VehicleSize.BUS; }
-    @Override public boolean isPublicUtility() { return true; }
 }

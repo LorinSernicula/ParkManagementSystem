@@ -1,14 +1,14 @@
 public class Car extends Vehicle {
-public Car(String getPlateNumber) {
-    super(getplateNumber);
-}
-@Override public Vehicle getSize() {
-    return Vehicle.CAR;
-}
-@Override public boolean isPublicUtility() {
-    return false;
-}
-@Override public String teststring() {
-    return "Car [Plate number" + getplateNumber() + ", size: " + getSize() + ", Type: Private Vehicle]"; 
-}
+
+    public Car(String plateNumber) {
+        super(plateNumber);
+    }
+
+    @Override public VehicleSize getSize() {
+        return VehicleSize.CAR;
+    }
+
+    @Override public String toString() {
+        return "Car [Plate Number " + getPlateNumber() + ", Size: " + getSize() + ", Type: Private Vehicle]";
+    }
 }

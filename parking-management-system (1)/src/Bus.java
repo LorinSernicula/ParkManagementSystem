@@ -1,14 +1,17 @@
 public class Bus extends Vehicle {
-public Bus(String getPlateNumber) {
-    super(getplateNumber);
+public Bus(String plateNumber) {
+    super(plateNumber);
 }
-@Override public Vehicle getSize() {
-    return Vehicle.BUS;
+
+@Override public VehicleSize getSize() {
+    return VehicleSize.BUS;
 }
+
 @Override public boolean isPublicUtility() {
-    return false;
+    return true;
 }
-@Override public String teststring() {
-    return "Bus [Plate number" + getplateNumber() + ", size: " + getSize() + ", Type: Private Vehicle]"; 
+
+@Override public String toString() {
+    return "Bus [Plate number" + getPlateNumber() + ", size: " + getSize() + ", Type: Private Utility Vehicle]"; 
 }
 }

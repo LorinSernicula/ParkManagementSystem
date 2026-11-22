@@ -4,14 +4,13 @@ import java.util.List;
 import java.util.Locale;
 
 public class VehicleFactory {
-    // lists all vehicle types supported by the parking system
+
     public enum VehicleType {
         MOTORCYCLE,
         CAR,
         JEEPNEY,
         BUS
     }
-    // prevents creation of unnecessary VehicleFactory objects, all methods are static
     private VehicleFactory() {
     }
     // creates a vehicle using a String input
