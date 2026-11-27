@@ -1,13 +1,33 @@
+import java.util.Arrays;
+import java.util.List; 
+
 public class Jeepney extends Vehicle {
-    // calls parent Vehicle to initialize plate number
+    public static final List<String> ALLOWED_ROUTES = 
+        Arrays.asList("Ungka", "Jaro", "Mandurriao", "La Paz");
+
+    private String route = null;
+
     public Jeepney(String plateNumber) {
         super(plateNumber);
+        if (route == null || route.trim().isEmpty()) {
+            throw new IllegalArgumentException("Jeepney route is required grr.");
+        }
+        String match = null;
+        for (String r : ALLOWED_ROUTES) {
+            if (r.equalsIgnoreCase(route.trim())) {
+                match = r;
+            }
+        }
+        if (match == null) {
+            throw new IllegalArgumentException("Route not allowed: " + route + ". Allowed routes: " + ALLOWED_ROUTES);
+        }
+        this.route = match;
     }
-    // identifies required parking space size
+    public String getRoute() { return route; }
+
     @Override public VehicleSize getSize() {
         return VehicleSize.JEEPNEY;
     }
-    // jeepneys  = public utility vehicles 
     @Override public boolean isPublicUtility() {
         return true;
     }
