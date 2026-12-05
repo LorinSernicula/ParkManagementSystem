@@ -19,10 +19,6 @@ public abstract class Vehicle {
         return false;
     }
 
-    public String getVehicleType() {
-        return getClass().getSimpleName();
-    }
-
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" + plateNumber + ")";
