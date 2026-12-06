@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -151,13 +152,14 @@ public final class JeepneyRouteGuide {
         return r == null ? null : r.getName();
     }
 
-    /** Which routes pass through a stop? Exact match first, then partial match. */
+    /**
+     * Which routes pass through a stop? Matches any stop whose name contains the text
+     * (so "festive walk" also finds "Festive Walk Transport Hub"), sorted by route number.
+     */
     public static List<RouteInfo> findRoutesByStop(String stop) {
         List<RouteInfo> result = new ArrayList<>();
         if (stop == null || stop.trim().isEmpty()) return result;
         String k = key(stop);
-        List<RouteInfo> exact = STOP_INDEX.get(k);
-        if (exact != null) return new ArrayList<>(exact);
         for (Map.Entry<String, List<RouteInfo>> e : STOP_INDEX.entrySet()) {
             if (e.getKey().contains(k)) {
                 for (RouteInfo r : e.getValue()) {
@@ -165,6 +167,7 @@ public final class JeepneyRouteGuide {
                 }
             }
         }
+        result.sort(Comparator.comparingInt(RouteInfo::getNumber));
         return result;
     }
 

@@ -1,0 +1,13 @@
+public class ParkingFullException extends IllegalStateException {
+
+    private final String levelLabel;
+
+    public ParkingFullException(String levelLabel) {
+        super(levelLabel + " level is full");
+        this.levelLabel = levelLabel;
+    }
+
+    public String getLevelLabel() {
+        return levelLabel;
+    }
+}

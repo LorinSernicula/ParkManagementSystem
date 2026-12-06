@@ -103,7 +103,7 @@ public abstract class Level {
         ParkingSpot spot = findAvailableSpotFor(vehicle);   // POV or PUV logic runs here
         if (spot == null) {
             if (isFull()) {
-                throw new IllegalStateException(levelLabel + " level is full");
+                throw new IllegalStateException("Parking level is full: " + levelLabel);
             }
             throw new IllegalStateException("No available spot on " + levelLabel
                     + " level fits this vehicle.");
