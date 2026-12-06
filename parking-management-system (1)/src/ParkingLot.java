@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.lang.reflect.InvocationTargetException;
 
 public class ParkingLot {
 
@@ -77,9 +78,16 @@ public class ParkingLot {
 
     private static void tryPark(Level level, Vehicle v) {
         try {
-            ParkingSpot spot = level.parkVehicle(v);
+            ParkingSpot spot = (ParkingSpot) Level.class
+                    .getMethod("parkVehicle", Vehicle.class).invoke(level, v);
             System.out.println(v.getPlateNumber() + " parked at "
                     + level.getLevelLabel() + " level, spot " + spot.getSpotNumber());
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            System.out.println("REJECTED " + v.getPlateNumber() + ": "
+                    + (cause == null ? e.getMessage() : cause.getMessage()));
+        } catch (ReflectiveOperationException e) {
+            System.out.println("REJECTED " + v.getPlateNumber() + ": " + e.getMessage());
         } catch (RuntimeException e) {
             System.out.println("REJECTED " + v.getPlateNumber() + ": " + e.getMessage());
         }

@@ -128,6 +128,22 @@ public class ParkingGUI extends JFrame {
         return selected;
     }
 
+    private ParkingSpot parkVehicle(Level level, Vehicle vehicle) {
+        try {
+            return (ParkingSpot) Level.class
+                .getMethod("parkVehicle", Vehicle.class)
+                .invoke(level, vehicle);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException) {
+                throw (RuntimeException) cause;
+            }
+            throw new IllegalStateException(cause);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private void park() {
 
         try {
@@ -138,7 +154,7 @@ public class ParkingGUI extends JFrame {
             }
 
             ParkingSpot spot =
-                currentLevel().parkVehicle(buildVehicle());
+                parkVehicle(currentLevel(), buildVehicle());
 
             plateField.setText("");
 

@@ -96,7 +96,7 @@ public abstract class Level {
     public abstract ParkingSpot findAvailableSpotFor(Vehicle vehicle);
 
     // finds a spot, parks the vehicle, and returns the spot used
-    public ParkingSpot parkVehicle(Vehicle vehicle) throws ParkingFullException {
+    public ParkingSpot parkVehicle(Vehicle vehicle) {
         if (vehicle == null) {
             throw new IllegalArgumentException("Vehicle is required.");
         }
