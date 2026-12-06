@@ -108,12 +108,20 @@ public class ParkingLot {
             System.out.println("REJECTED spot: " + e.getMessage());
         }
 
-        Jeepney jeep = new Jeepney("JEP-111");
+        Jeepney jeep = new Jeepney("12");                           // identified by route number or full name
         Bus bus = new Bus("BUS-222");
         Car car1 = new Car("CAR-111");
         Car car2 = new Car("CAR-222");
         Car car3 = new Car("CAR-333");
         Motorcycle moto = new Motorcycle("MOT-111");
+
+        System.out.println(jeep);                                   // shows the full route name
+
+        try {
+            new Jeepney("99");                                      // no such route
+        } catch (IllegalArgumentException e) {
+            System.out.println("REJECTED jeepney: " + e.getMessage());
+        }
 
         puv.registerVehicle(jeep, j1);
         puv.registerVehicle(bus, b1);
@@ -125,7 +133,7 @@ public class ParkingLot {
         tryPark(pov, car2);     // POV-C2
         tryPark(pov, car3);     // free spot exists but is too small
         tryPark(pov, moto);     // POV-M1
-        tryPark(pov, car3);     
+        tryPark(pov, car3);     // level full
 
         Vehicle removed = pov.findParkingSpot("POV-C1").removeVehicle();
         System.out.println("Removed " + removed.getPlateNumber() + " from POV-C1");

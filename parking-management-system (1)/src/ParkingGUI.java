@@ -1,5 +1,9 @@
 import java.awt.*;
+import java.util.List;
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
 
 public class ParkingGUI extends JFrame {
 
@@ -8,6 +12,9 @@ public class ParkingGUI extends JFrame {
     private final JComboBox<Level> levelBox = new JComboBox<>();
     private final JComboBox<String> typeBox =
             new JComboBox<>(VehicleFactory.getSupportedTypes().toArray(new String[0]));
+    // routes come straight from JeepneyRouteGuide
+    private final JComboBox<String> routeBox =
+            new JComboBox<>(JeepneyRouteGuide.getRouteNames().toArray(new String[0]));
     private final JTextField plateField = new JTextField(10);
 
     private final JPanel grid = new JPanel(new GridLayout(0, 5, 8, 8));  // 5 columns
@@ -39,40 +46,115 @@ public class ParkingGUI extends JFrame {
         }
         levelBox.addActionListener(e -> refresh());
 
+        // route is only used when the vehicle type is JEEPNEY
+        routeBox.setPrototypeDisplayValue("Route 00: Mandurriao - Iloilo City Proper");
+        typeBox.addActionListener(e -> updateTypeFields());
+        updateTypeFields();
+
         JButton parkBtn = new JButton("Park");
         JButton registerBtn = new JButton("Register PUV");
         JButton removeBtn = new JButton("Remove vehicle");
+        JButton guideBtn = new JButton("Route guide");
         parkBtn.addActionListener(e -> park());
         registerBtn.addActionListener(e -> register());
         removeBtn.addActionListener(e -> removeSelected());
+        guideBtn.addActionListener(e -> showRouteGuide());
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.add(new JLabel("Level:"));
         top.add(levelBox);
         top.add(new JLabel("Type:"));
         top.add(typeBox);
+        top.add(new JLabel("Route:"));
+        top.add(routeBox);
         top.add(new JLabel("Plate:"));
         top.add(plateField);
         top.add(parkBtn);
         top.add(registerBtn);
         top.add(removeBtn);
+        top.add(guideBtn);
 
-        
-        add(top, BorderLayout.NORTH);
-        add(new JScrollPane(grid), BorderLayout.CENTER);
-        add(summary, BorderLayout.SOUTH);
+        // page 1: the parking lot
+        JPanel parkingPage = new JPanel(new BorderLayout(8, 8));
+        parkingPage.add(top, BorderLayout.NORTH);
+        parkingPage.add(new JScrollPane(grid), BorderLayout.CENTER);
+        parkingPage.add(summary, BorderLayout.SOUTH);
 
-        setSize(820, 520);
+        // page 2: the jeepney routes
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Parking", parkingPage);
+        tabs.addTab("Jeepney Routes", buildRoutesPage());
+        add(tabs, BorderLayout.CENTER);
+
+        setSize(1100, 520);
         setLocationRelativeTo(null);
         refresh();
+    }
+
+    // the "Jeepney Routes" page: a table of every route with a live search box
+    private JPanel buildRoutesPage() {
+        DefaultTableModel routeModel =
+                new DefaultTableModel(new String[]{"No.", "Route", "Terminal", "Stops"}, 0) {
+                    @Override public boolean isCellEditable(int row, int col) { return false; }
+                };
+        JTable routeTable = new JTable(routeModel);
+        routeTable.setRowHeight(26);
+        routeTable.getColumnModel().getColumn(0).setPreferredWidth(40);
+        routeTable.getColumnModel().getColumn(1).setPreferredWidth(380);
+        routeTable.getColumnModel().getColumn(2).setPreferredWidth(160);
+        routeTable.getColumnModel().getColumn(3).setPreferredWidth(420);
+
+        JTextField search = new JTextField(22);
+        Runnable fill = () -> {
+            routeModel.setRowCount(0);
+            String q = search.getText().trim().toLowerCase();
+            for (int number : JeepneyRouteGuide.getRouteNumbers()) {
+                JeepneyRouteGuide.RouteInfo r = JeepneyRouteGuide.getRouteByNumber(number);
+                String stops = String.join(" -> ", r.getStops());
+                boolean match = q.isEmpty()
+                        || r.getName().toLowerCase().contains(q)
+                        || stops.toLowerCase().contains(q);
+                if (match) {
+                    routeModel.addRow(new Object[]{r.getNumber(), r.getName(), r.getTerminal(), stops});
+                }
+            }
+        };
+        search.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e)  { fill.run(); }
+            @Override public void removeUpdate(DocumentEvent e)  { fill.run(); }
+            @Override public void changedUpdate(DocumentEvent e) { fill.run(); }
+        });
+        fill.run();
+
+        JPanel searchBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        searchBar.add(new JLabel("Search route or stop:"));
+        searchBar.add(search);
+
+        JPanel page = new JPanel(new BorderLayout(8, 8));
+        page.add(searchBar, BorderLayout.NORTH);
+        page.add(new JScrollPane(routeTable), BorderLayout.CENTER);
+        return page;
     }
 
     private Level currentLevel() {
         return (Level) levelBox.getSelectedItem();
     }
 
+    // jeepneys use a route and no plate; every other type uses a plate and no route
+    private void updateTypeFields() {
+        boolean jeepney = "JEEPNEY".equals(typeBox.getSelectedItem());
+        routeBox.setEnabled(jeepney);
+        plateField.setEnabled(!jeepney);
+        if (jeepney) {
+            plateField.setText("");
+        }
+    }
+
     private Vehicle buildVehicle() {
-        return VehicleFactory.createVehicle((String) typeBox.getSelectedItem(), plateField.getText());
+        return VehicleFactory.createVehicle(
+                (String) typeBox.getSelectedItem(),
+                plateField.getText(),
+                (String) routeBox.getSelectedItem());
     }
 
     private ParkingSpot selectedSpot() {
@@ -116,6 +198,37 @@ public class ParkingGUI extends JFrame {
             showError(e);
         }
         refresh();
+    }
+
+    // search routes by stop, or show the whole guide when the box is left blank
+    private void showRouteGuide() {
+        String stop = JOptionPane.showInputDialog(this,
+                "Enter a stop to find routes (leave blank to see every route):",
+                "Route guide", JOptionPane.QUESTION_MESSAGE);
+        if (stop == null) {
+            return;                                   // cancelled
+        }
+        String text;
+        if (stop.trim().isEmpty()) {
+            text = JeepneyRouteGuide.fullGuide();
+        } else {
+            List<JeepneyRouteGuide.RouteInfo> found = JeepneyRouteGuide.findRoutesByStop(stop);
+            if (found.isEmpty()) {
+                text = "No routes pass through \"" + stop.trim() + "\".";
+            } else {
+                StringBuilder sb = new StringBuilder("Routes through \"" + stop.trim() + "\":\n\n");
+                for (JeepneyRouteGuide.RouteInfo r : found) {
+                    sb.append(r.getName()).append("\n  ")
+                      .append(String.join(" -> ", r.getStops())).append("\n\n");
+                }
+                text = sb.toString();
+            }
+        }
+        JTextArea area = new JTextArea(text, 16, 55);
+        area.setEditable(false);
+        area.setCaretPosition(0);
+        JOptionPane.showMessageDialog(this, new JScrollPane(area),
+                "Jeepney route guide", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void showError(RuntimeException e) {
