@@ -46,18 +46,13 @@ public class VehicleFactory {
             throw new IllegalArgumentException("Plate number is required.");
         }
         // creates appropriate vehicle subclass
-        switch (type) {
-            case MOTORCYCLE:
-                return new Motorcycle(plateNumber);
-            case CAR:
-                return new Car(plateNumber);
-            case JEEPNEY:
-                return new Jeepney(route);          // identified by route, no plate
-            case BUS:
-                return new Bus(plateNumber);
-            default:
-                throw new IllegalArgumentException("Unable to create vehicle.");
-        }
+        return switch (type) {
+            case MOTORCYCLE -> new Motorcycle(plateNumber);
+            case CAR -> new Car(plateNumber);
+            case JEEPNEY -> new Jeepney(route);          // identified by route, no plate
+            case BUS -> new Bus(plateNumber);
+            default -> throw new IllegalArgumentException("Unable to create vehicle.");
+        };
     }
 
     // returns all supported vehicle types

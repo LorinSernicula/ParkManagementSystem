@@ -75,8 +75,6 @@ public class ParkingLot {
 
     public String getParkingLotName() { return parkingLotName; }
 
-    // ================= DEMO: remove when ParkingManagementSystem is ready =================
-
     private static void tryPark(Level level, Vehicle v) {
         try {
             ParkingSpot spot = level.parkVehicle(v);
@@ -116,12 +114,6 @@ public class ParkingLot {
         Motorcycle moto = new Motorcycle("MOT-111");
 
         System.out.println(jeep);                                   // shows the full route name
-
-        try {
-            new Jeepney("99");                                      // no such route
-        } catch (IllegalArgumentException e) {
-            System.out.println("REJECTED jeepney: " + e.getMessage());
-        }
 
         puv.registerVehicle(jeep, j1);
         puv.registerVehicle(bus, b1);
