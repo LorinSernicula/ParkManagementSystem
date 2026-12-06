@@ -11,110 +11,74 @@ public class VehicleFactory {
         JEEPNEY,
         BUS
     }
-
-    // Prevents other classes from creating unnecessary factory objects.
     private VehicleFactory() {
     }
 
-    // Creates a vehicle using a String vehicle type.
+    // creates a vehicle without a route (fine for car, motorcycle, bus)
     public static Vehicle createVehicle(String type, String plateNumber) {
         return createVehicle(type, plateNumber, null);
     }
 
-    // Creates a vehicle using a String type and optional route.
-    public static Vehicle createVehicle(
-            String type, String plateNumber, String route) {
-
+    // creates a vehicle using a String input.
+    // plateNumber is ignored for jeepneys; route is only used by jeepneys.
+    public static Vehicle createVehicle(String type, String plateNumber, String route) {
         if (type == null || type.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Vehicle type is required."
-            );
+            throw new IllegalArgumentException("Vehicle type is required.");
         }
-
-        if (plateNumber == null || plateNumber.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Plate number is required."
-            );
-        }
-
         VehicleType vehicleType;
-
         try {
-            vehicleType = VehicleType.valueOf(
-                type.trim().toUpperCase(Locale.ROOT)
-            );
+            // converts String input into a VehicleType enum
+            vehicleType = VehicleType.valueOf(type.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(
-                "Unsupported vehicle type: " + type
-            );
+            throw new IllegalArgumentException("Unsupported vehicle type: " + type);
         }
-
+        // calls overloaded method to create the vehicle
         return createVehicle(vehicleType, plateNumber, route);
     }
 
-    // Creates a vehicle using the VehicleType enum.
-    public static Vehicle createVehicle(
-            VehicleType type, String plateNumber, String route) {
-
+    // creates vehicle using a VehicleType enum
+    public static Vehicle createVehicle(VehicleType type, String plateNumber, String route) {
         if (type == null) {
-            throw new IllegalArgumentException(
-                "Vehicle type cannot be null."
-            );
+            throw new IllegalArgumentException("Vehicle type cannot be null.");
         }
-
-        if (plateNumber == null || plateNumber.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Plate number is required."
-            );
+        // every type except jeepney needs a plate number
+        if (type != VehicleType.JEEPNEY && (plateNumber == null || plateNumber.trim().isEmpty())) {
+            throw new IllegalArgumentException("Plate number is required.");
         }
-
+        // creates appropriate vehicle subclass
         switch (type) {
-
             case MOTORCYCLE:
                 return new Motorcycle(plateNumber);
-
             case CAR:
                 return new Car(plateNumber);
-
             case JEEPNEY:
-                // Jeepneys require an additional route parameter.
-                return new Jeepney(plateNumber, route);
-
+                return new Jeepney(route);          // identified by route, no plate
             case BUS:
                 return new Bus(plateNumber);
-
             default:
-                throw new IllegalArgumentException(
-                    "Unable to create vehicle."
-                );
+                throw new IllegalArgumentException("Unable to create vehicle.");
         }
     }
 
-    // Returns all supported vehicle types as an unmodifiable list.
+    // returns all supported vehicle types
     public static List<String> getSupportedTypes() {
-
         List<String> types = new ArrayList<>();
-
+        // retrieves all constants declared in VehicleType
         for (VehicleType type : VehicleType.values()) {
             types.add(type.name());
         }
-
+        // prevents external classes from modifying the returned list
         return Collections.unmodifiableList(types);
     }
 
-    // Checks whether a given String matches a supported vehicle type.
+    // checks whether vehicle type is supported
     public static boolean isSupportedType(String type) {
-
         if (type == null || type.trim().isEmpty()) {
             return false;
         }
-
         try {
-            VehicleType.valueOf(
-                type.trim().toUpperCase(Locale.ROOT)
-            );
+            VehicleType.valueOf(type.trim().toUpperCase(Locale.ROOT));
             return true;
-
         } catch (IllegalArgumentException e) {
             return false;
         }

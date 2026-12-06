@@ -96,14 +96,14 @@ public abstract class Level {
     public abstract ParkingSpot findAvailableSpotFor(Vehicle vehicle);
 
     // finds a spot, parks the vehicle, and returns the spot used
-    public ParkingSpot parkVehicle(Vehicle vehicle) {
+    public ParkingSpot parkVehicle(Vehicle vehicle) throws ParkingFullException {
         if (vehicle == null) {
             throw new IllegalArgumentException("Vehicle is required.");
         }
         ParkingSpot spot = findAvailableSpotFor(vehicle);   // POV or PUV logic runs here
         if (spot == null) {
             if (isFull()) {
-                throw new IllegalStateException("Parking level " + levelLabel + " is full.");
+                throw new ParkingFullException(levelLabel);
             }
             throw new IllegalStateException("No available spot on " + levelLabel
                     + " level fits this vehicle.");
