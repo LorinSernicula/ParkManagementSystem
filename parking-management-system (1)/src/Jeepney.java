@@ -1,43 +1,68 @@
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
-// A jeepney has no plate number here: it is identified by its route ("Route 12").
-// Because the route is the identity, each route can have only one registered jeepney.
 public class Jeepney extends Vehicle {
 
-    // routes are defined once, in JeepneyRouteGuide
-    public static final List<String> ALLOWED_ROUTES = JeepneyRouteGuide.getRouteNames();
+    // These are the only routes accepted by the system.
+    public static final List<String> ALLOWED_ROUTES =
+        Collections.unmodifiableList(Arrays.asList(
+            "Ungka",
+            "Jaro",
+            "Mandurriao",
+            "La Paz"
+        ));
 
-    private final String route;     // full route name from the guide
+    private final String route;
 
-    public Jeepney(String route) {
-        super(identifierFor(route));
-        this.route = JeepneyRouteGuide.normalizeRoute(route);
+    public Jeepney(String plateNumber, String route) {
+        super(plateNumber);
+        this.route = validateRoute(route);
     }
 
-    // short ID such as "Route 12"; also rejects routes that are not in the guide
-    private static String identifierFor(String route) {
+    // Checks whether the supplied route matches an allowed route.
+    // Returns the correctly formatted route name.
+    private String validateRoute(String route) {
+
         if (route == null || route.trim().isEmpty()) {
-            throw new IllegalArgumentException("Jeepney route is required.");
+            throw new IllegalArgumentException(
+                "Jeepney route is required."
+            );
         }
-        JeepneyRouteGuide.RouteInfo info = JeepneyRouteGuide.getRoute(route);
-        if (info == null) {
-            throw new IllegalArgumentException("Route not allowed: " + route
-                    + ". Allowed route numbers: " + JeepneyRouteGuide.getRouteNumbers());
+
+        for (String allowedRoute : ALLOWED_ROUTES) {
+            if (allowedRoute.equalsIgnoreCase(route.trim())) {
+                return allowedRoute;
+            }
         }
-        return "Route " + info.getNumber();
+
+        throw new IllegalArgumentException(
+            "Route not allowed: " + route
+            + ". Allowed routes: " + ALLOWED_ROUTES
+        );
     }
 
-    public String getRoute() { return route; }
+    public String getRoute() {
+        return route;
+    }
 
-    @Override public VehicleSize getSize() {
+    @Override
+    public VehicleSize getSize() {
         return VehicleSize.JEEPNEY;
     }
 
-    @Override public boolean isPublicUtility() {
+    @Override
+    public boolean isPublicUtility() {
         return true;
     }
 
-    @Override public String toString() {
-        return "Jeepney [" + route + ", Size: " + getSize() + ", Type: Public Utility Vehicle]";
+    @Override
+    public String toString() {
+        return "Jeepney [Plate Number: " + getPlateNumber()
+            + ", Size: " + getSize()
+            + ", Route: " + route
+            + ", Type: Public Utility Vehicle]";
     }
 }
+
+
